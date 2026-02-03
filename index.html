@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Pages 学習アプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .level-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: #ffd700;
+            color: #333;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            background: #4ade80;
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ddd;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-item.completed {
+            border-left-color: #4ade80;
+            background: #f0fdf4;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        .task-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .task-item.completed .checkbox {
+            background: #4ade80;
+            border-color: #4ade80;
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            display: none;
+        }
+
+        .task-item.completed .checkbox::after {
+            display: block;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .task-description {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .level-up-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .level-up-modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            font-size: 2.5em;
+            color: #4ade80;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .next-level-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .next-level-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .reset-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #dc2626;
+        }
+
+        .congrats {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b6b 100%);
+            color: white;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .congrats h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 GitHub Pages 学習アプリ</h1>
+            <div class="level-info">
+                <div class="level-badge" id="levelBadge">レベル 1: 基礎知識</div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar" style="width: 0%">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <ul class="task-list" id="taskList"></ul>
+            <button class="reset-btn" onclick="resetProgress()">進捗をリセット</button>
+        </div>
+    </div>
+
+    <div class="level-up-modal" id="levelUpModal">
+        <div class="modal-content">
+            <h2>🎉 レベルアップ！</h2>
+            <p id="levelUpMessage"></p>
+            <button class="next-level-btn" onclick="goToNextLevel()">次のレベルへ</button>
+        </div>
+    </div>
+
+    <script>
+        const levels = [
+            {
+                name: "レベル 1: 基礎知識",
+                tasks: [
+                    {
+                        title: "GitHub Pagesとは何かを理解する",
+                        description: "GitHub Pagesは、GitHubリポジトリから直接Webサイトをホスティングできる無料サービスです。静的サイト（HTML、CSS、JavaScript）を公開できます。"
+                    },
+                    {
+                        title: "GitHubアカウントを作成する",
+                        description: "github.comにアクセスして、無料アカウントを作成します。メールアドレスとパスワードが必要です。"
+                    },
+                    {
+                        title: "リポジトリとは何かを学ぶ",
+                        description: "リポジトリは、プロジェクトのファイルとその変更履歴を保存する場所です。GitHub Pagesでは、リポジトリからWebサイトを公開します。"
+                    },
+                    {
+                        title: "静的サイトと動的サイトの違いを知る",
+                        description: "静的サイトはHTML/CSS/JSのみで構成され、GitHub Pagesで公開可能。動的サイトはサーバー側の処理が必要で、そのままでは公開できません。"
+                    }
+                ]
+            },
+            {
+                name: "レベル 2: 初めてのサイト公開",
+                tasks: [
+                    {
+                        title: "新しいリポジトリを作成する",
+                        description: "GitHubで「New repository」をクリックし、「username.github.io」という名前でリポジトリを作成します（usernameはあなたのGitHubユーザー名）。"
+                    },
+                    {
+                        title: "index.htmlファイルを作成する",
+                        description: "リポジトリに「Add file」→「Create new file」で、index.htmlを作成し、簡単なHTMLコードを書きます。"
+                    },
+                    {
+                        title: "変更をコミットする",
+                        description: "ファイルの下部で、コミットメッセージを入力し「Commit new file」をクリックして保存します。"
+                    },
+                    {
+                        title: "サイトが公開されたことを確認する",
+                        description: "https://username.github.io にアクセスして、サイトが表示されることを確認します（反映に数分かかる場合があります）。"
+                    }
+                ]
+            },
+            {
+                name: "レベル 3: サイトのカスタマイズ",
+                tasks: [
+                    {
+                        title: "CSSファイルを追加してスタイリングする",
+                        description: "style.cssファイルを作成し、HTMLにリンクして、サイトの見た目をカスタマイズします。"
+                    },
+                    {
+                        title: "複数のページを作成する",
+                        description: "about.htmlやcontact.htmlなど、複数のHTMLファイルを作成し、ページ間のリンクを設定します。"
+                    },
+                    {
+                        title: "画像を追加する",
+                        description: "imagesフォルダを作成し、画像ファイルをアップロードして、HTMLで表示します。"
+                    },
+                    {
+                        title: "JavaScriptで動的な要素を追加する",
+                        description: "script.jsファイルを作成し、ボタンのクリックイベントなど、インタラクティブな機能を追加します。"
+                    }
+                ]
+            },
+            {
+                name: "レベル 4: テーマとJekyll",
+                tasks: [
+                    {
+                        title: "Jekyllとは何かを理解する",
+                        description: "JekyllはGitHub Pagesでサポートされている静的サイトジェネレーターで、Markdownからサイトを生成できます。"
+                    },
+                    {
+                        title: "GitHub Pagesのテーマを選択する",
+                        description: "リポジトリのSettingsから「Pages」セクションに移動し、「Choose a theme」でテーマを選択します。"
+                    },
+                    {
+                        title: "_config.ymlファイルを編集する",
+                        description: "サイトのタイトルや説明など、基本設定を_config.ymlファイルで管理します。"
+                    },
+                    {
+                        title: "Markdownでコンテンツを作成する",
+                        description: ".mdファイルを作成し、Markdown記法でコンテンツを書きます。JekyllがHTMLに変換してくれます。"
+                    }
+                ]
+            },
+            {
+                name: "レベル 5: プロジェクトサイト",
+                tasks: [
+                    {
+                        title: "プロジェクトサイトとユーザーサイトの違いを知る",
+                        description: "ユーザーサイトは username.github.io、プロジェクトサイトは username.github.io/project-name でアクセスします。"
+                    },
+                    {
+                        title: "既存のプロジェクト用のGitHub Pagesを設定する",
+                        description: "任意のリポジトリのSettingsから「Pages」を開き、ソースブランチ（mainやgh-pages）を選択します。"
+                    },
+                    {
+                        title: "gh-pagesブランチを作成して使用する",
+                        description: "専用のgh-pagesブランチを作成し、そこにWebサイトのファイルを配置することで、コードとサイトを分離できます。"
+                    },
+                    {
+                        title: "カスタムドメインを設定する",
+                        description: "独自ドメインを持っている場合、CNAMEファイルを作成し、DNSレコードを設定することで、カスタムドメインを使用できます。"
+                    }
+                ]
+            },
+            {
+                name: "レベル 6: 高度な機能",
+                tasks: [
+                    {
+                        title: "GitHub Actionsで自動デプロイを設定する",
+                        description: "ワークフローファイルを作成し、コミット時に自動的にビルド・デプロイされるようにします。"
+                    },
+                    {
+                        title: "レスポンシブデザインを実装する",
+                        description: "CSSメディアクエリを使用して、スマートフォンやタブレットでも見やすいデザインにします。"
+                    },
+                    {
+                        title: "SEO対策を実施する",
+                        description: "メタタグ、タイトル、説明文を最適化し、検索エンジンで見つけやすいサイトにします。"
+                    },
+                    {
+                        title: "Google Analyticsを導入する",
+                        description: "アクセス解析ツールを設定し、訪問者数やページビューなどのデータを追跡します。"
+                    }
+                ]
+            }
+        ];
+
+        let currentLevel = 0;
+        let completedTasks = [];
+
+        function init() {
+            const saved = localStorage.getItem('githubPagesProgress');
+            if (saved) {
+                const data = JSON.parse(saved);
+                currentLevel = data.level || 0;
+                completedTasks = data.completed || [];
+            }
+            renderTasks();
+            updateProgress();
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const levelBadge = document.getElementById('levelBadge');
+            
+            if (currentLevel >= levels.length) {
+                taskList.innerHTML = `
+                    <div class="congrats">
+                        <h2>🎊 おめでとうございます！</h2>
+                        <p>すべてのレベルを完了しました！<br>あなたはGitHub Pagesマスターです！</p>
+                    </div>
+                `;
+                levelBadge.textContent = '完了！';
+                return;
+            }
+
+            levelBadge.textContent = levels[currentLevel].name;
+            taskList.innerHTML = '';
+
+            levels[currentLevel].tasks.forEach((task, index) => {
+                const taskId = `${currentLevel}-${index}`;
+                const isCompleted = completedTasks.includes(taskId);
+
+                const li = document.createElement('li');
+                li.className = `task-item ${isCompleted ? 'completed' : ''}`;
+                li.innerHTML = `
+                    <div class="task-header">
+                        <div class="checkbox"></div>
+                        <div class="task-content">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-description">${task.description}</div>
+                        </div>
+                    </div>
+                `;
+                li.onclick = () => toggleTask(taskId);
+                taskList.appendChild(li);
+            });
+        }
+
+        function toggleTask(taskId) {
+            const index = completedTasks.indexOf(taskId);
+            if (index === -1) {
+                completedTasks.push(taskId);
+            } else {
+                completedTasks.splice(index, 1);
+            }
+            saveProgress();
+            renderTasks();
+            updateProgress();
+            checkLevelComplete();
+        }
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const totalTasks = levels[currentLevel]?.tasks.length || 0;
+            const completed = completedTasks.filter(id => id.startsWith(`${currentLevel}-`)).length;
+            const percentage = totalTasks > 0 ? Math.round((completed / totalTasks) * 100) : 0;
+            
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage + '%';
+        }
+
+        function checkLevelComplete() {
+            const totalTasks = levels[currentLevel].tasks.length;
+            const completed = completedTasks.filter(id => id.startsWith(`${currentLevel}-`)).length;
+            
+            if (completed === totalTasks && currentLevel < levels.length - 1) {
+                showLevelUpModal();
+            }
+        }
+
+        function showLevelUpModal() {
+            const modal = document.getElementById('levelUpModal');
+            const message = document.getElementById('levelUpMessage');
+            message.textContent = `${levels[currentLevel].name} を完了しました！次のレベルに進みましょう。`;
+            modal.classList.add('show');
+        }
+
+        function goToNextLevel() {
+            const modal = document.getElementById('levelUpModal');
+            modal.classList.remove('show');
+            currentLevel++;
+            saveProgress();
+            renderTasks();
+            updateProgress();
+        }
+
+        function saveProgress() {
+            localStorage.setItem('githubPagesProgress', JSON.stringify({
+                level: currentLevel,
+                completed: completedTasks
+            }));
+        }
+
+        function resetProgress() {
+            if (confirm('進捗をリセットしてもよろしいですか？')) {
+                currentLevel = 0;
+                completedTasks = [];
+                localStorage.removeItem('githubPagesProgress');
+                renderTasks();
+                updateProgress();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
